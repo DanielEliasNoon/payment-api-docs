@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>pg/config — Payment API Docs</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --sidebar-bg: #1c2333;
+    --sidebar-width: 268px;
+    --accent: #6366f1;
+    --accent-soft: rgba(99,102,241,0.12);
+    --text-primary: #1a202c;
+    --text-secondary: #4a5568;
+    --text-muted: #718096;
+    --border: #e2e8f0;
+    --bg: #ffffff;
+    --bg-subtle: #f7f8fa;
+    --code-bg: #1e2535;
+    --code-text: #e2e8f0;
+    --red: #ef4444;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    display: flex;
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  aside {
+    width: var(--sidebar-width);
+    background: var(--sidebar-bg);
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    z-index: 10;
+  }
+
+  .sidebar-logo {
+    padding: 24px 20px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .sidebar-logo .product {
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 0.4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sidebar-logo .dot {
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+  .sidebar-logo .version {
+    font-size: 11px;
+    color: rgba(255,255,255,0.35);
+    margin-top: 3px;
+  }
+
+  .sidebar-section {
+    padding: 20px 20px 6px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.3);
+  }
+
+  .sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 20px;
+    font-size: 13.5px;
+    color: rgba(255,255,255,0.5);
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    transition: all 0.15s;
+  }
+  .sidebar-link:hover { color: rgba(255,255,255,0.85); background: rgba(255,255,255,0.04); }
+  .sidebar-link.active {
+    color: #fff;
+    background: var(--accent-soft);
+    border-left-color: var(--accent);
+    font-weight: 500;
+  }
+
+  main {
+    margin-left: var(--sidebar-width);
+    flex: 1;
+    display: flex;
+    justify-content: center;
+  }
+
+  .content {
+    width: 100%;
+    max-width: 780px;
+    padding: 56px 48px 100px;
+  }
+
+  .page-eyebrow {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 10px;
+  }
+
+  .page-title {
+    font-size: 30px;
+    font-weight: 800;
+    color: var(--text-primary);
+    letter-spacing: -0.5px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .method-pill {
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--accent);
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+
+  .page-subtitle {
+    font-size: 15.5px;
+    color: var(--text-secondary);
+    line-height: 1.75;
+    max-width: 600px;
+    margin-bottom: 40px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 36px;
+  }
+
+  h2 {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 48px 0 16px;
+    letter-spacing: -0.3px;
+  }
+
+  h3 {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin: 28px 0 14px;
+  }
+
+  p { color: var(--text-secondary); font-size: 15px; line-height: 1.75; margin-bottom: 16px; }
+
+  .callout {
+    display: flex;
+    gap: 12px;
+    background: #fef9ec;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin: 24px 0;
+    font-size: 14px;
+    color: #78350f;
+    line-height: 1.65;
+  }
+  .callout strong { color: #92400e; }
+
+  .steps { list-style: none; margin: 20px 0; }
+  .step { display: flex; gap: 16px; margin-bottom: 24px; position: relative; }
+  .step:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 13px; top: 28px; bottom: -16px;
+    width: 1px;
+    background: var(--border);
+  }
+  .step-num {
+    width: 28px; height: 28px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .step-body { flex: 1; padding-top: 3px; }
+  .step-title { font-size: 14.5px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; }
+  .step-desc { font-size: 14px; color: var(--text-secondary); line-height: 1.65; }
+
+  .param-group { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin: 16px 0; }
+  .param-row { padding: 16px 20px; border-bottom: 1px solid var(--border); }
+  .param-row:last-child { border-bottom: none; }
+  .param-row:hover { background: var(--bg-subtle); }
+
+  .param-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 5px; }
+  .param-name {
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 13.5px; font-weight: 700;
+    color: var(--text-primary);
+  }
+  .param-type {
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 11.5px; color: var(--text-muted);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    padding: 1px 7px; border-radius: 4px;
+  }
+  .badge {
+    font-size: 10.5px; font-weight: 700;
+    padding: 2px 7px; border-radius: 4px;
+    text-transform: uppercase; letter-spacing: 0.3px;
+  }
+  .badge-required { background: #fef2f2; color: var(--red); border: 1px solid #fecaca; }
+  .badge-optional { background: var(--bg-subtle); color: var(--text-muted); border: 1px solid var(--border); }
+  .badge-default  { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+
+  .param-desc { font-size: 13.5px; color: var(--text-secondary); line-height: 1.65; }
+  .param-desc code, .step-desc code {
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 12px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    padding: 1px 5px; border-radius: 3px;
+    color: var(--text-primary);
+  }
+
+  .nested {
+    margin: 10px 0 4px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--bg-subtle);
+  }
+  .nested .param-row { padding: 12px 16px; background: transparent; }
+
+  .code-block { margin: 20px 0; border-radius: 10px; overflow: hidden; border: 1px solid #2d3748; }
+  .code-header {
+    background: #161d2e;
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .code-label-text { font-size: 11.5px; font-weight: 600; color: rgba(255,255,255,0.4); letter-spacing: 0.5px; text-transform: uppercase; }
+  .code-lang { font-size: 11px; color: rgba(255,255,255,0.25); }
+  pre { background: var(--code-bg); padding: 18px 20px; overflow-x: auto; margin: 0; }
+  pre code {
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 13px; color: var(--code-text); line-height: 1.8;
+  }
+  .t-key { color: #7dd3fc; }
+  .t-str { color: #86efac; }
+  .t-num { color: #fbbf24; }
+  .t-nil { color: #f472b6; }
+  .t-met { color: #a78bfa; font-weight: 600; }
+  .t-hdr { color: #94a3b8; }
+  .t-url { color: #e2e8f0; font-weight: 600; }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 44px 0; }
+</style>
+</head>
+<body>
+
+<aside>
+  <div class="sidebar-logo">
+    <div class="product"><span class="dot"></span> Payment API</div>
+    <div class="version">st-payment-api · v1</div>
+  </div>
+  <div class="sidebar-section">Overview</div>
+  <a class="sidebar-link" href="#">&#127968; Introduction</a>
+  <a class="sidebar-link" href="#">&#128273; Authentication</a>
+  <div class="sidebar-section">Payment Gateway</div>
+  <a class="sidebar-link active" href="#">&#9889; pg/config</a>
+  <div class="sidebar-section">Checkout</div>
+  <a class="sidebar-link" href="#">&#128722; checkout/config</a>
+  <a class="sidebar-link" href="#">&#128179; payment intent</a>
+  <div class="sidebar-section">Public</div>
+  <a class="sidebar-link" href="#">&#127758; /config</a>
+</aside>
+
+<main>
+<div class="content">
+
+  <div class="page-eyebrow">Payment Gateway</div>
+  <div class="page-title">
+    <span class="method-pill">POST</span>
+    /pg/config
+  </div>
+  <p class="page-subtitle">
+    Resolves which Payment Gateway your client should use before initiating a payment.
+    Send the customer, currency, and payment method — the server returns the correct PG.
+    Always pass that value to every subsequent payment call.
+  </p>
+
+  <h2>How it works</h2>
+  <p>Routing is entirely server-side. The server applies traffic-split weights, downtime flags, and per-customer overrides automatically. When a request arrives, the PG is resolved in this priority order:</p>
+
+  <ul class="steps">
+    <li class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <div class="step-title">Customer whitelist</div>
+        <div class="step-desc">If the customer is pinned to a specific PG server-side, that PG is returned immediately. No further logic runs.</div>
+      </div>
+    </li>
+    <li class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <div class="step-title">Credit Card routing</div>
+        <div class="step-desc">Triggered when <code>card_code</code> is present. The server selects a PG from the CC weight table for the country and marketplace.</div>
+      </div>
+    </li>
+    <li class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <div class="step-title">Apple Pay routing</div>
+        <div class="step-desc">Triggered when <code>payment_method_code</code> is <code>apple_pay</code>. Exception: UAE always returns <code>NOON_PAY</code> so the client uses the correct certificate to decrypt the token.</div>
+      </div>
+    </li>
+    <li class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <div class="step-title">Google Pay routing</div>
+        <div class="step-desc">Triggered when <code>payment_method_code</code> is <code>google_pay</code>. Splits traffic between <code>NOON_PAY</code> and <code>ADYEN</code> by a server-configured percentage per country.</div>
+      </div>
+    </li>
+  </ul>
+
+  <div class="callout">
+    <span>&#9888;&#65039;</span>
+    <div><strong>Never cache the response across sessions.</strong> Routing weights are updated server-side at any time without a client release. Always fetch fresh before starting a new payment.</div>
+  </div>
+
+  <hr class="divider" />
+
+  <h2>Request</h2>
+
+  <h3>Headers</h3>
+  <div class="param-group">
+    <div class="param-row">
+      <div class="param-meta">
+        <span class="param-name">x-mp</span>
+        <span class="param-type">string</span>
+        <span class="badge badge-required">Required</span>
+      </div>
+      <p class="param-desc">Marketplace identifier. Must exactly match <code>business_id</code> in the body. Example: <code>noon</code>, <code>nooninstant</code>, <code>noonfood</code>.</p>
+    </div>
+    <div class="param-row">
+      <div class="param-meta">
+        <span class="param-name">X-Country</span>
+        <span class="param-type">string</span>
+        <span class="badge badge-required">Required</span>
+      </div>
+      <p class="param-desc">ISO country code of the customer. Values: <code>AE</code>, <code>SA</code>, <code>EG</code>, <code>KW</code>, <code>BH</code>.</p>
+    </div>
+    <div class="param-row">
+      <div class="param-meta">
+        <span class="param-name">X-Platform</span>
+        <span class="param-type">string</span>
+        <span class="badge badge-required">Required</span>
+      </div>
+      <p class="param-desc">Client platform. Values: <code>ios</code>, <code>android</code>.</p>
+    </div>
+  </div>
+
+  <h3>Body</h3>
+  <div class="param-group">
+    <div class="param-row">
+      <div class="param-meta">
+        <span class="param-name">customer_code</span>
+        <span class="param-type">string</span>
+        <span class="badge badge-required">Required</span>
+      </div>
+      <p class="param-desc">Unique customer identifier. Max 36 characters.</p>
+    </div>
+    <div class="param-row">
+      <div class="param-meta">
+        <span class="param-name">currency_code</span>
+        <span class="param-type">string</span>
+        <span class="badge badge-required">Required</span>
+      </div>
+      <p class="param-desc">ISO 4217 currency code. Used to derive country context for routing. Values: <code>AED</code>, <code>SAR</code>, <code>EGP</code>, <code>KWD</code>, <code>BHD</code>.</p>
+    </div>
+    <div class="param-row">
+      <div class="param-meta">
+        <span class="param-name">business_id</span>
+        <span class="param-type">string</span>
+        <span class="badge badge-required">Required</span>
+      </div>
+      <p class="param-desc">Marketplace identifier. Must match the <code>x-mp</code> header exactly. An unrecognised value returns an error.</p>
+    </div>
+    <div class="param-row">
+      <div class="param-meta">
+        <span class="param-name">card_code</span>
+        <span class="param-type">integer</span>
+        <span class="badge badge-optional">Optional</span>
+      </div>
+      <p class="param-desc">Saved card token ID. When provided, triggers Credit Card routing and returns full card details in the response.</p>
+    </div>
+    <div class="param-row">
+      <div class="param-meta">
+        <span class="param-name">payment_method_code</span>
+        <span class="param-type">string</span>
+        <span class="badge badge-optional">Optional</span>
+        <span class="badge badge-default">Default: apple_pay</span>
+      </div>
+      <p class="param-desc">Payment method when <code>card_code</code> is not provided. Values: <code>apple_pay</code>, <code>google_pay</code>, <code>cc_noonpay</code>.</p>
+    </div>
+    <div class="param-row">
+      <div class="param-meta">
+        <span class="param-name">payment_provider_code</span>
+        <span class="param-type">string</span>
+        <span class="badge badge-optional">Optional</span>
+      </div>
+      <p class="param-desc">When set, bypasses all routing logic and returns this PG directly. Use only when a specific provider is required.</p>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <span class="code-label-text">Request &mdash; Credit Card</span>
+      <span class="code-lang">JSON</span>
+    </div>
+    <pre><code><span class="t-met">POST</span> <span class="t-url">/pg/config</span>
+<span class="t-hdr">x-mp:</span> noon
+<span class="t-hdr">X-Country:</span> AE
+<span class="t-hdr">X-Platform:</span> ios
+
+{
+  <span class="t-key">"customer_code"</span>: <span class="t-str">"cust_abc123"</span>,
+  <span class="t-key">"currency_code"</span>: <span class="t-str">"AED"</span>,
+  <span class="t-key">"business_id"</span>:   <span class="t-str">"noon"</span>,
+  <span class="t-key">"card_code"</span>:      <span class="t-num">987654</span>
+}</code></pre>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <span class="code-label-text">Request &mdash; Apple Pay</span>
+      <span class="code-lang">JSON</span>
+    </div>
+    <pre><code><span class="t-met">POST</span> <span class="t-url">/pg/config</span>
+<span class="t-hdr">x-mp:</span> noon
+<span class="t-hdr">X-Country:</span> SA
+<span class="t-hdr">X-Platform:</span> ios
+
+{
+  <span class="t-key">"customer_code"</span>:       <span class="t-str">"cust_abc123"</span>,
+  <span class="t-key">"currency_code"</span>:       <span class="t-str">"SAR"</span>,
+  <span class="t-key">"business_id"</span>:         <span class="t-str">"noon"</span>,
+  <span class="t-key">"payment_method_code"</span>: <span class="t-str">"apple_pay"</span>
+}</code></pre>
+  </div>
+
+  <hr class="divider" />
+
+  <h2>Response</h2>
+  <p>Returns a PG config object on success. Always forward <code>payment_provider_code</code> to all downstream payment calls.</p>
+
+  <div class="param-group">
+    <div class="param-row">
+      <div class="param-meta">
+        <span class="param-name">payment_provider_code</span>
+        <span class="param-type">string</span>
+      </div>
+      <p class="param-desc">The resolved PG for this transaction. <code>NOON_PAY_SA</code> is always normalised to <code>NOON_PAY</code>.</p>
+    </div>
+    <div class="param-row">
+      <div class="param-meta">
+        <span class="param-name">subscription_id</span>
+        <span class="param-type">string | null</span>
+      </div>
+      <p class="param-desc">Recurring subscription ID tied to the card. Only present when <code>card_code</code> was provided and a subscription exists.</p>
+    </div>
+    <div class="param-row">
+      <div class="param-meta">
+        <span class="param-name">card</span>
+        <span class="param-type">object | null</span>
+      </div>
+      <p class="param-desc">Full card details. Only present when <code>card_code</code> was provided. Use this to populate the payment UI — no separate card fetch needed.</p>
+      <div class="nested">
+        <div class="param-row">
+          <div class="param-meta"><span class="param-name">id_token</span><span class="param-type">integer</span></div>
+          <p class="param-desc">Card token ID.</p>
+        </div>
+        <div class="param-row">
+          <div class="param-meta"><span class="param-name">cc_masked</span><span class="param-type">string</span></div>
+          <p class="param-desc">Masked card number. Example: <code>411111xxxxxx1111</code>.</p>
+        </div>
+        <div class="param-row">
+          <div class="param-meta"><span class="param-name">card_brand</span><span class="param-type">string</span></div>
+          <p class="param-desc">Card network. Example: <code>VISA</code>, <code>MASTERCARD</code>.</p>
+        </div>
+        <div class="param-row">
+          <div class="param-meta"><span class="param-name">expiry_month</span><span class="param-type">integer</span></div>
+          <p class="param-desc">Expiry month. Range: <code>1</code>&ndash;<code>12</code>.</p>
+        </div>
+        <div class="param-row">
+          <div class="param-meta"><span class="param-name">expiry_year</span><span class="param-type">integer</span></div>
+          <p class="param-desc">Four-digit expiry year. Example: <code>2027</code>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <span class="code-label-text">Response Example</span>
+      <span class="code-lang">JSON</span>
+    </div>
+    <pre><code>{
+  <span class="t-key">"payment_provider_code"</span>: <span class="t-str">"NOON_PAY"</span>,
+  <span class="t-key">"subscription_id"</span>:      <span class="t-nil">null</span>,
+  <span class="t-key">"card"</span>: {
+    <span class="t-key">"id_token"</span>:     <span class="t-num">987654</span>,
+    <span class="t-key">"cc_masked"</span>:    <span class="t-str">"411111xxxxxx1111"</span>,
+    <span class="t-key">"card_brand"</span>:   <span class="t-str">"VISA"</span>,
+    <span class="t-key">"expiry_month"</span>: <span class="t-num">12</span>,
+    <span class="t-key">"expiry_year"</span>:  <span class="t-num">2027</span>
+  }
+}</code></pre>
+  </div>
+
+</div>
+</main>
+</body>
+</html>
